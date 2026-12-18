@@ -21,12 +21,30 @@ app.MapPost("/api/submissions", async (
     SubmissionStore store,
     RabbitMqPublisher publisher) =>
 {
-    // Ban co ban (de test PT1): chua validate va chua goi .Trim() tren AnswerText
+    // BT1: validate dau vao va chuan hoa chuoi
+    if (string.IsNullOrWhiteSpace(request.AssignmentId) ||
+        string.IsNullOrWhiteSpace(request.StudentId) ||
+        string.IsNullOrWhiteSpace(request.AnswerText))
+    {
+        return Results.BadRequest(new
+        {
+            message = "assignmentId, studentId va answerText khong duoc de trong."
+        });
+    }
+
+    if (request.Priority is < 1 or > 3)
+    {
+        return Results.BadRequest(new
+        {
+            message = "priority phai nam trong khoang 1..3."
+        });
+    }
+
     var message = new SubmissionMessage(
         Guid.NewGuid().ToString("N"),
-        request.AssignmentId,
-        request.StudentId,
-        request.AnswerText,
+        request.AssignmentId.Trim(),
+        request.StudentId.Trim(),
+        request.AnswerText.Trim(),
         request.Priority,
         DateTimeOffset.UtcNow);
 

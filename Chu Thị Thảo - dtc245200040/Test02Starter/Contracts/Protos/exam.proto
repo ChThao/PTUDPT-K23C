@@ -1,0 +1,24 @@
+
+syntax = "proto3";
+
+option csharp_namespace = "ExamRoom.Grpc";
+
+package exam;
+
+// Dich vu chuan bi phong thi
+service ExamPreparation {
+  // RPC unary: mot request, mot response
+  rpc PrepareExamRoom (PrepareExamRoomRequest)
+      returns (PrepareExamRoomReply);
+}
+
+// Du lieu Client gui len Server
+message PrepareExamRoomRequest {
+  string room_code = 1;
+  int32 table_count = 2;
+}
+
+// Du lieu Server tra ve Client
+message PrepareExamRoomReply {
+  string ticket_code = 1;
+}
